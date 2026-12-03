@@ -4,23 +4,69 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：Plan: 36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：website_bucket_name = "simplechat-web-e1304439c4a75de07898c8eacd"
+- STEP 4 の `cloudfront_distribution_id`："ES1CO8D1RDK9F"
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+Bedrock response: {"output": {"message": {"content": [{"text": "「Bedrock」は英語で「岩盤」や「基盤」を意味します。この言葉は様々な文脈で使用され、その意味は状況によって異なります。\n\n1. **コンピュータとゲーム**: \n   - Minecraftのプラットフォームの一つとして「Bedrock Edition」があります。これは主にモバイルデバイス、コンソール、Windows 10、Xbox Cloud Gaming、Lumiaなどのデバイスで動作するバージョンです。Java Editionとは異なるコードベースを使用しています。\n\n2. **地質学**:\n   - 地質学では、「bedrock」は地表の下に存在する固体の岩石層を指します。これは土壌や堆積物の下にある主要な岩盤の層で、地球の構造を形成しています。\n\n3. **建設**:\n   - 建設業界では、基礎となる岩盤のことを指すことがあります。建物の基礎を設置する際に、この岩盤に達することが重要です。\n\n4. **比喩的用法**:\n   - 比喩的に使用されることもある。例えば、「彼の信念はBedrock（基盤）のような堅固なものだ」といった表現は、その人の信念が揺るがないことを意味します。\n\nこのように、「Bedrock」は様々な分野で異なる意味を持っていますが、いずれの場合も「強固な基盤」や「土台」といったニュアンスが含まれています。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 3, "outputTokens": 318, "totalTokens": 321, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-03T15:10:55.645000+00:00 2026/12/03/[$LATEST]cb24986342c3441699811aa0d4fd1def REPORT RequestId: cae07336-2406-4f54-a1e9-c90cbc707b0c  Duration: 4647.63 ms     Billed Duration: 5022 ms        Memory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 373.47 ms
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：Bedrockを使ってチャットボットと会話することができた。しかしBedrockについて聞いてみたら、一般的なBedrockの用語の一覧が出てきてしまった。GeminiやGithub Copilotに比べると性能は劣っていると感じた。
 
 ## 宿題
 
